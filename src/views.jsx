@@ -1,5 +1,8 @@
 import React, { useState } from 'react'
 import { EffectSwitches } from './Effects'
+import { Tools, TaskGroups } from './Handbook'
+import { benefits, unlock } from './guide'
+import { scheduled } from './plan'
 import {
   bundles,
   rooms,
@@ -14,6 +17,9 @@ import {
 } from './catalog'
 import {
   tasks,
+  progress,
+  ready,
+  deadlines,
   vaultPayments,
   nextPayment,
   total,
@@ -104,6 +110,7 @@ export function Diary({ f, tab, setTab, go, open, changeDate, filters, toggle })
         <Arrows value={f.date} change={changeDate} />
         <div className="actions desktop">{controls}</div>
       </Heading>
+      <Tools f={f} open={open} />
       <div className="scope mobile">
         {names.map((n, i) => (
           <Btn
@@ -119,18 +126,18 @@ export function Diary({ f, tab, setTab, go, open, changeDate, filters, toggle })
       <div className="columns">
         {names.map((name, k) => {
           const list = all.filter((t) => t.scope === k && (f.tips || t.priority !== 2))
-          const done = list.filter((t) => t.done).length
+          const { done, count } = progress(f, list)
           const shown = list
             .filter(
               (t) =>
-                (!f.hide || !t.done) &&
+                (!f.hide || (!t.done && !t.spare)) &&
                 (!filters.only || t.priority === 0) &&
                 (filters.category === -1 || t.category === filters.category),
             )
             .sort(
               (a, b) =>
                 Number(a.done) - Number(b.done) ||
-                (rain ? Number(b.category === 2) - Number(a.category === 2) : 0),
+                (rain ? Number(b.weather === 'chuva') - Number(a.weather === 'chuva') : 0),
             )
           return (
             <section
@@ -144,17 +151,18 @@ export function Diary({ f, tab, setTab, go, open, changeDate, filters, toggle })
                     <Icon i={[0, 3, 11][k]} />
                     <h2>{name}</h2>
                     <strong>
-                      {done} / {list.length}
+                      {done} / {count}
                     </strong>
                   </div>
                   <div className="segments">
-                    {list.map((t, i) => (
-                      <i key={t.id} className={i < done ? 'filled' : ''} />
+                    {Array.from({ length: count }, (_, i) => (
+                      <i key={i} className={i < done ? 'filled' : ''} />
                     ))}
                   </div>
                 </div>
-                <div className="rows">
-                  {shown.map((t) => (
+                <div className="rows" key={f.date} tabIndex={0} aria-label={'Tarefas de ' + name}>
+                  <TaskGroups f={f} list={shown} expanded={filters.category !== -1}
+                    render={(t) => (
                     <div className={'task ' + (t.done ? 'done' : '')} key={t.id}>
                       <input
                         type="checkbox"
@@ -172,7 +180,7 @@ export function Diary({ f, tab, setTab, go, open, changeDate, filters, toggle })
                             aria-live={t.id === 'vault' ? 'polite' : undefined}
                             className={!t.done && t.due >= day && t.due - day <= 3 ? 'warn' : ''}
                           >
-                            {t.sub ||
+                            {t.spare ? 'Opção extra · Cota atingida' : t.sub ||
                               categories[t.category] +
                                 (t.target > 1 ? ' · ' + t.qty + ' de ' + t.target : '')}
                           </small>
@@ -180,10 +188,10 @@ export function Diary({ f, tab, setTab, go, open, changeDate, filters, toggle })
                         <span className="arrow">›</span>
                       </button>
                     </div>
-                  ))}
+                  )} />
                   {!shown.length && (
                     <div className="empty">
-                      {list.length === done ? 'Tudo em dia!' : 'Nenhuma tarefa nesse filtro.'}
+                      {count === done ? 'Tudo em dia!' : 'Nenhuma tarefa nesse filtro.'}
                       <button onClick={() => open('filters')}>Ver filtros</button>
                     </div>
                   )}
@@ -222,8 +230,8 @@ export function Diary({ f, tab, setTab, go, open, changeDate, filters, toggle })
               </div>
               <div className="mobile groupFoot">
                 <button onClick={() => open('filters')} aria-label="Filtros e progresso">
-                  {done} de {list.length} concluídas
-                  <meter min={0} max={list.length || 1} value={done} />
+                  {done} de {count} concluídas
+                  <meter min={0} max={count || 1} value={done} />
                 </button>
                 <Btn look="green" onClick={() => open('new', k)}>
                   +  Nova tarefa
@@ -250,7 +258,8 @@ export function Calendar({ f, changeDate }) {
   const [peek, setPeek] = useState(f.date)
   const { season, day, week } = dateInfo(peek)
   const ev = festivals[peek]
-  const upcoming = deadline(f, peek)
+  const upcoming = deadlines(f, peek)
+  const agenda = scheduled(peek)
   const weather = f.climate[peek]
   const next = tasks({ ...f, date: peek }).filter((t) => t.scope === 0 && t.id.startsWith('u'))
   const detail =
@@ -299,19 +308,20 @@ export function Calendar({ f, changeDate }) {
           {Array.from({ length: 28 }, (_, j) => {
             const d = season * 28 + j + 1,
               event = festivals[d],
-              due = deadline(f, d)?.left === 0
+              due = deadline(f, d)?.left === 0,
+              note = scheduled(d).length > 0
             const icon =
               event?.[3] ??
               (due
                 ? itemIcon(deadline(f, d))
                 : cart(d)
                   ? 11
-                  : f.custom.some((t) => t.scope === 0 && t.date === d)
+                  : note || f.custom.some((t) => t.scope === 0 && t.date === d)
                     ? 13
                     : null)
             const caption =
               event?.[0] ||
-              (due ? 'Último plantio' : cart(d) ? 'Carrinho' : icon === 13 ? 'Tarefa' : '')
+              (due ? 'Último plantio' : cart(d) ? 'Carrinho' : note ? 'Guia' : icon === 13 ? 'Tarefa' : '')
             const daily = tasks({ ...f, date: d }).filter(
               (t) => t.scope === 0 && (f.tips || t.priority !== 2),
             )
@@ -360,16 +370,19 @@ export function Calendar({ f, changeDate }) {
           {next.map((t) => (
             <b key={t.id}>{t.title}</b>
           ))}
-          {upcoming && (
-            <div className="upcoming desktop">
-              <b>Próximo prazo</b>
+          {agenda.map(([id, title]) => (
+            <small className="calendar-note-row" key={id}>{f.qty[id] ? '✓ ' : '• '}{title}</small>
+          ))}
+          {upcoming.length > 0 && (
+            <div className="upcoming">
+              <b>Último plantio ao ar livre</b>
               <div className="event">
-                <Icon i={itemIcon(upcoming)} size={47} />
+                <Icon i={itemIcon(upcoming[0])} size={47} />
                 <div>
                   <strong>
-                    Dia {day + upcoming.left}  ·  {upcoming.label}
+                    Dia {day + upcoming[0].left}  ·  {upcoming.filter((item) => item.left === upcoming[0].left).map((i) => i.label).join(', ')}
                   </strong>
-                  <small>Último dia para plantar</small>
+
                 </div>
               </div>
             </div>
@@ -404,6 +417,10 @@ export function Center({ f, bid, setBid, open, record }) {
           <meter value={total(f)} max="30" />
         </div>
       </Heading>
+      <Tools f={f} open={open} />
+      {total(f) === bundles.length && (
+        <p className="restored" role="status">Centro restaurado! Durma e entre na vila em um dia de sol sem festival para assistir à reinauguração.</p>
+      )}
       <div className="split center">
         <aside className="sand desktop">
           <h2>Salas</h2>
@@ -441,6 +458,13 @@ export function Center({ f, bid, setBid, open, record }) {
                 </Btn>
               )}
             </div>
+          </div>
+          <div className="room-guide">
+            <span>{unlock[room]} · {benefits[room]}</span>
+            {b.need < b.items.length && <strong>Escolha {b.need} de {b.items.length} tipos</strong>}
+            {!vault && ready(f, b) > given(f, b) && (
+              <span>{ready(f, b) - given(f, b)} por entregar</span>
+            )}
           </div>
           {items.map((i) => {
             const delivered = f.delivered[i.id],

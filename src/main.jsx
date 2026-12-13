@@ -5,6 +5,7 @@ import '@fontsource-variable/nunito'
 import './style.css'
 import { Landscape, useEffects } from './Effects'
 import { Welcome } from './Welcome'
+import { Plan, Finder, ItemNotes } from './Handbook'
 import { Diary, Calendar, Center, Settings, Icon, Btn } from './views'
 import {
   dateInfo,
@@ -230,6 +231,8 @@ function Modal(props) {
   )
   const [filter, set] = useState(filters)
   let body
+  if (name === 'plan') body = <Plan {...props} />
+  if (name === 'find') body = <Finder {...props} />
   if (['task', 'item'].includes(name)) body = <Details {...props} />
   if (['new', 'edit'].includes(name)) body = <Editor {...props} />
   if (name === 'weather')
@@ -391,7 +394,6 @@ function Details({ name, data, f, record, open, close, update, setBid, go, toggl
     done = value === count
   const [q, setQ] = useState(value)
   const delivered = f.delivered[data.id]
-  const due = data.due
   const place = slot
     ? rooms[bundle.room] + '  /  ' + bundle.name
     : data.sub || categories[data.category]
@@ -424,17 +426,12 @@ function Details({ name, data, f, record, open, close, update, setBid, go, toggl
           {name === 'item' ? rooms[bundle.room] : ['Hoje', season, 'Ano 1'][data.scope]}
         </span>
         <span className="tag gold">
-          {['Essencial', 'Recomendada', 'Opcional'][data.priority || 0]}
+          {bundle && bundle.need < bundle.items.length
+            ? 'Uma das opções' : ['Essencial', 'Recomendada', 'Opcional'][data.priority || 0]}
         </span>
       </div>
-      {due ? (
-        <>
-          <h3>Plante até o dia {due}</h3>
-          <p>
-            O cultivo leva {28 - due} dias para crescer. Regue todos os dias para colher até o fim
-            da {season === 'Primavera' ? 'primavera' : 'estação'}, sem aceleradores.
-          </p>
-        </>
+      {slot && !isPayment ? (
+        <ItemNotes slot={slot} f={f} />
       ) : (
         <p>{isPayment ? 'Recompensa do conjunto · ' + bundle.reward : data.more || place}</p>
       )}
@@ -446,7 +443,7 @@ function Details({ name, data, f, record, open, close, update, setBid, go, toggl
               : slot ? (delivered ? 'Entregue' : 'Reservada para o conjunto') : 'Progresso'}
           </b>
           <small>
-            {isPayment ? slot.label : slot ? (slot.bundle === 9 ? 'Qualidade dourada' : 'Qualquer qualidade') : data.title}
+            {isPayment ? slot.label : slot ? (slot.bundle === 9 ? 'Ouro ou superior' : 'Qualquer qualidade') : data.title}
           </small>
         </div>
         {editQty ? (
@@ -465,7 +462,7 @@ function Details({ name, data, f, record, open, close, update, setBid, go, toggl
       </div>
       {slot && name === 'task' && (
         <button className="link" onClick={toBundle}>
-          Ver conjunto na {rooms[bundle.room]}  ›
+          Ver conjunto · {rooms[bundle.room]}  ›
         </button>
       )}
       {vault && (

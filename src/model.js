@@ -4,10 +4,10 @@ import {
   festivals,
   dateInfo,
   cart,
-  plantDays,
-  itemIcon,
   seasons,
 } from './catalog.js'
+import { guide, iconFor } from './guide.js'
+import { scheduled } from './plan.js'
 
 export const key = 'dailyvalley.v1'
 export function fresh(demo = false) {
@@ -145,28 +145,27 @@ export function tasks(f) {
       1,
       'A barraca fica na praça durante o Festival do Ovo.',
     )
-  if (cart(date))
+  if (cart(date) || [15, 16, 17, 99, 100, 101].includes(date))
     add(
       0,
       'cart' + date,
       'Visitar o Carrinho de Viagem',
-      'Floresta Cinzaseiva  ·  6h às 20h',
+      cart(date) ? 'Floresta Cinzaseiva · 6h–20h'
+        : date >= 99 ? 'Mercado Noturno · 17h–2h' : 'Festival do Deserto · 12h–2h',
       11,
       5,
       1,
-      'Procure repolho roxo ou sementes dele. O estoque varia a cada visita.',
+      (date <= 17 && !cart(date) ? 'Requer acesso ao deserto. ' : '') +
+      'O estoque muda a cada visita. Confira repolho roxo ou sementes, trufa, pé de coelho, pena de pato e frutas que faltam. A semente do repolho leva nove dias. Após 19 de verão, planeje a estufa.',
     )
-  if (date === 5)
-    add(
-      0,
-      'lewis5',
-      'Visitar a vila pela parada de ônibus',
-      'Dia de sol  ·  8h às 11h50',
-      8,
-      5,
-      1,
-      'Se chover, tente novamente na próxima manhã ensolarada. Leia o pergaminho e aguarde a carta do Feiticeiro.',
-    )
+  for (const [id, title, hint, detail] of scheduled(date)) {
+    add(0, id, title, hint, 13, 6, ['scroll', 'wizard', 'lewis5'].includes(id) ? 0 : 1, detail)
+  }
+  for (const item of deadlines(f)) {
+    if (item.left === 0) add(0, 'plant' + (item.bundle * 100 + item.index),
+      'Plantar ' + item.label.toLowerCase(), 'Último plantio ao ar livre', iconFor(item), 0,
+      1, 'Para colher até o dia 28 sem aceleradores, plante e regue hoje. Se já plantou, marque este lembrete. Registre a colheita separadamente.')
+  }
   if (day === 28)
     add(
       0,
@@ -180,61 +179,35 @@ export function tasks(f) {
   if (season !== 3 && !['Chuva', 'Tempestade'].includes(f.climate[date]))
     add(0, 'water' + date, 'Regar as plantações', 'Antes de sair da fazenda', 15, 0, 1)
   add(0, 'mail' + date, 'Verificar a caixa de correio', 'Na entrada da fazenda', 13, 6, 2)
-  const crops = bundles[season === 3 ? 3 : 6 + season]
-  for (const item of crops.items) {
-    const due = season === 3 ? null : 28 - plantDays[season][item.index]
-    const sub = f.delivered[item.id]
-      ? 'Já entregue'
-      : f.qty[item.id]
-        ? 'Reservada'
-        : due && day <= due && due - day <= 3
-          ? 'Plantar até o dia ' + due
-          : crops.name
-    add(
-      1,
-      item.id,
-      'Guardar ' + item.label.toLowerCase(),
-      (season === 3 ? 'Artesanato' : 'Copa') + '  ·  ' + sub,
-      itemIcon(item),
-      season === 3 ? 1 : 0,
-      0,
-      '',
-      due,
-    )
+  for (const b of bundles) {
+    if (b.room === 5) continue
+    for (const item of b.items) {
+      const { id, label, count } = item
+      const { when, category, hint, days, weather } = guide[id]
+      if (when.length && !when.includes(season)) continue
+      const due = lastPlanting(id, season)
+      const amount = quantity(f, id)
+      const optional = b.need < b.items.length
+      const title = id === 'b4-0' ? 'Juntar 99 madeiras'
+        : id === 'b4-1' ? 'Madeira · 2º lote de 99'
+        : id === 'b18-1' ? 'Fundir uma barra de ferro'
+        : (category === 2 && b.index !== 16 ? 'Pescar ' : 'Guardar ') + label.toLowerCase()
+      const info = id === 'b12-1' && season === 1 ? 'Bosque · 6h–0h · chuva'
+        : id === 'b1-0' && season === 2 ? 'Cultivo · Treliça' : hint
+      const sub = f.delivered[id] ? 'Já entregue'
+        : amount >= count ? 'Reservado para entrega'
+        : due && due >= day && due - day <= 3 ? 'Plantar até o dia ' + due
+        : due && day > due ? 'Prazo de plantio encerrado' : info
+      add(when.length ? 1 : 2, id, title, (count > 1 ? amount + ' de ' + count + ' · ' : '') + sub,
+        iconFor(item), category, 0, '', due)
+      Object.assign(result.at(-1), {
+        bundle: b.index, weather, optional, days,
+        spare: optional && ready(f, b) >= b.need && amount < count,
+      })
+    }
   }
-  if (season === 0 || season === 2)
-    add(
-      1,
-      'b12-1',
-      'Pescar um bagre',
-      'Rio  ·  Em dia de chuva',
-      12,
-      2,
-      0,
-      'Aproveite a chuva na primavera ou no outono. Pesque no rio da vila ou da floresta.',
-    )
-  if (season === 1) add(1, 'b14-2', 'Pescar uma cioba', 'Oceano  ·  Em dia de chuva', 12, 2)
-  if (season === 3) add(1, 'b13-3', 'Pescar um esturjão', 'Lago da montanha  ·  6h às 19h', 12, 2)
-  add(
-    2,
-    'b4-0',
-    'Juntar 99 madeiras',
-    'Sala de Artesanato  ·  ' + quantity(f, 'b4-0') + ' de 99',
-    10,
-    3,
-    0,
-    'Este é o primeiro dos dois lotes de 99 madeiras. Registre o segundo no conjunto Construção.',
-  )
-  add(
-    2,
-    'barn',
-    'Construir um celeiro',
-    'Carpintaria da Robin',
-    8,
-    3,
-    1,
-    'Reserve 6.000 ouros, 350 madeiras e 150 pedras para o primeiro celeiro.',
-  )
+  add(2, 'barn', 'Construir um celeiro', 'Carpintaria da Robin', 8, 3, 1,
+    'Reserve 6.000 ouros, 350 madeiras e 150 pedras para o primeiro celeiro.')
   const payment = nextPayment(f)
   add(
     2,
@@ -247,31 +220,58 @@ export function tasks(f) {
     0,
     'Cada marcação registra o menor pagamento pendente. Você pode conferir ou desfazer qualquer pagamento no Cofre.',
   )
-  add(
-    2,
-    'b18-1',
-    'Fundir uma barra de ferro',
-    'Sala da Caldeira',
-    9,
-    4,
-    0,
-    'Use cinco minérios de ferro e um carvão na fornalha.',
-  )
   for (const t of f.custom)
     if (t.scope === 2 || (t.scope === 1 ? dateInfo(t.date).season === season : t.date === date))
       result.push(t)
   return result.map((t) => ({ ...t, qty: quantity(f, t.id), done: quantity(f, t.id) >= t.target }))
 }
-export function deadline(f, date = f.date) {
+
+// An item reserved in full (or delivered) counts once towards a choice.
+// Delivery totals stay separate until the player hands items in.
+export function ready(f, b) {
+  return Math.min(b.need, b.items.filter((i) => quantity(f, i.id) === i.count).length)
+}
+
+export function progress(f, list) {
+  let done = 0, count = 0
+  const groups = new Set()
+  for (const t of list) {
+    if (t.optional) groups.add(t.bundle)
+    else {
+      count++
+      if (t.done) done++
+    }
+  }
+  for (const index of groups) {
+    const b = bundles[index]
+    const visible = list.filter((t) => t.bundle === index)
+    const outside = b.items.filter((i) =>
+      !visible.some((t) => t.id === i.id) && quantity(f, i.id) === i.count).length
+    const needed = Math.max(0, Math.min(visible.length, b.need - outside))
+    count += needed
+    done += Math.min(needed, visible.filter((t) => t.done).length)
+  }
+  return { done, count }
+}
+
+export function lastPlanting(id, season) {
+  const { days, when } = guide[id]
+  if (id === 'b1-0' && season === 2) return 18
+  return days && season === when.at(-1) ? 28 - days : null
+}
+export function deadlines(f, date = f.date) {
   const { season, day } = dateInfo(date)
-  if (season === 3) return null
-  const candidates = bundles[6 + season].items.map((i) => ({
-    ...i,
-    left: 28 - plantDays[season][i.index] - day,
-  }))
-  return candidates
-    .filter((i) => i.left >= 0 && !quantity(f, i.id))
-    .sort((a, b) => a.left - b.left)[0]
+  return Object.values(slots).flatMap((i) => {
+    const due = lastPlanting(i.id, season)
+    const b = bundles[i.bundle]
+    if (!due || due < day || quantity(f, i.id) >= i.count || ready(f, b) >= b.need) return []
+    // A single reminder covers the ordinary crop and its gold batch.
+    if (i.bundle === 9 && quantity(f, ['b6-0', 'b7-3', 'b8-2', 'b8-0'][i.index]) === 0) return []
+    return [{ ...i, left: due - day }]
+  }).sort((a, b) => a.left - b.left)
+}
+export function deadline(f, date = f.date) {
+  return deadlines(f, date)[0]
 }
 export function reminder(f) {
   const { day, season } = dateInfo(f.date),
@@ -290,7 +290,7 @@ export function reminder(f) {
     return 'Último dia de ' + seasons[season].toLowerCase() + '. Confira suas reservas.'
   if (
     ['Chuva', 'Tempestade'].includes(f.climate[f.date]) &&
-    tasks(f).some((t) => t.category === 2 && !t.done && t.sub?.includes('chuva'))
+    tasks(f).some((t) => t.weather === 'chuva' && !t.done)
   )
     return 'Está chovendo! Aproveite para pescar.'
   if (cart(f.date)) return 'O Carrinho de Viagem está na floresta hoje.'

@@ -1,0 +1,155 @@
+.handbook, .handbook button, .chapter summary, .room-guide,
+.guide-total, .find-bundle, .find-item, .finder-modes {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.handbook, .guide-total, .room-guide, .restored {
+  border: 1px solid var(--line);
+  background: #f9eac1;
+  border-radius: 7px;
+  justify-content: space-between;
+  padding: 8px 15px;
+  margin-bottom: 15px;
+  font-weight: 800;
+}
+.handbook {
+  padding: 0 12px;
+  margin-top: -8px;
+  color: var(--tea);
+  font-size: 15px;
+}
+.handbook button {
+  color: var(--green);
+  min-height: 42px;
+  font-weight: 900;
+}
+.handbook button:hover, .references a { text-decoration: underline; }
+.room-guide {
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 14px;
+  margin: 12px 0 0;
+}
+.room-guide strong, .restored, .references a { color: var(--green); }
+.group .rows {
+  max-height: clamp(410px, 51dvh, 640px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #bc8554 transparent;
+  padding: 0 7px 2px;
+  margin: 0 6px;
+}
+.groupTitle .segments { gap: 1.5px; }
+.group .task input:focus-visible { outline-offset: 0; }
+.chapter { border-top: 1px solid #e4ca99; }
+.chapter summary {
+  list-style: none;
+  cursor: pointer;
+  min-height: 50px;
+  padding: 8px 3px;
+  font-weight: 800;
+  font-size: 16px;
+}
+.chapter summary::-webkit-details-marker { display: none; }
+.chapter summary:before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  flex: none;
+  margin-right: 3px;
+  border: solid var(--tea);
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+}
+.chapter[open] > summary:before { transform: translateY(-2px) rotate(45deg); }
+.chapter summary > small {
+  margin-left: auto;
+  background: #f4e4bf;
+  border-radius: 4px;
+  padding: 3px 7px;
+  font-size: 14px;
+}
+.chapter.packed summary > small { background: #d5e8ae; color: var(--green); }
+.chapter summary span small { font-size: 13px; }
+.chapter summary:hover, .chapter[open] summary { color: var(--green); }
+.chapter[open] summary { border-bottom: 1px dashed var(--line); }
+.chapter .task { padding-left: 4px; }
+.chapter .task .sprite { width: 33px !important; height: 33px !important; }
+.chapter .task .copy b { font-size: 15px; }
+.chapter .task .copy small { font-size: 13px; }
+.notes strong, .notes small { color: var(--green); }
+.details .notes p { margin: 8px 0; }
+.details .notes small { font-size: 15px; margin-top: 6px; }
+.details .notes + .reserve { margin: 18px 0; }
+.planner h2, .finder h2 { padding: 3px 50px 15px 0; }
+.guide-total { width: 100%; min-height: 46px; margin-top: 16px; }
+.planner .chapter > summary { font-size: 18px; }
+.plan-step {
+  display: flex;
+  gap: 12px;
+  padding: 14px 2px;
+  cursor: pointer;
+  border-bottom: 1px dashed var(--line);
+}
+.plan-step:last-child { border: 0; }
+.plan-step input[type='checkbox'] {
+  width: 21px;
+  height: 21px;
+  flex: none;
+  margin: 2px 0;
+  accent-color: var(--green);
+}
+.plan-step input:checked + span b { text-decoration: line-through; color: var(--tea); }
+.plan-step small { margin: 2px 0 6px; color: var(--green); }
+.plan-step span span, .references { font-size: 15px; font-weight: 600; }
+.references { margin-top: 20px; }
+.finder input[type='search'] {
+  width: 100%;
+  min-height: 44px;
+  border: 2px solid var(--line);
+  background: var(--light);
+  border-radius: 6px;
+  padding: 0 10px;
+}
+.finder-modes { gap: 4px; margin: 12px 0; }
+.finder-modes button {
+  font-weight: 800;
+  flex: 1;
+  background: #f5e4b7;
+  border-radius: 6px;
+  padding: 10px 0;
+}
+.finder-modes [aria-pressed='true'] { background: var(--green); color: var(--light); }
+.finder h3 { background: #f1d899; margin: 14px 0 0; padding: 9px; border-radius: 5px; }
+.find-bundle, .find-item {
+  min-height: 45px;
+  text-align: left;
+  justify-content: space-between;
+  width: 100%;
+  border-bottom: 1px solid var(--line);
+  padding: 8px 6px;
+}
+.find-bundle span { color: var(--green); flex: none; }
+.find-item { background: var(--light); padding-left: 14px; flex-wrap: wrap; gap: 4px; }
+.find-item small { font-size: 14px; }
+.finder p { padding-top: 18px; }
+.plan .paper, .find .paper { max-height: 88dvh; overflow-y: auto; }
+.plan .close, .find .close { z-index: 1; }
+@media (max-width: 1100px) {
+  .group .rows { margin: 0 3px; padding: 0 6px 2px; }
+  .chapter summary { font-size: 15px; gap: 6px; }
+}
+@media (max-width: 925px) {
+  .handbook { margin: 0 2px 12px; padding: 0 9px; font-size: 14px; }
+  .handbook button { gap: 5px; }
+  .group .rows { max-height: max(374px, 55dvh); }
+  .room-guide { padding: 8px; }
+  .planner .chapter > summary { font-size: 16px; }
+  .guide-total { padding: 7px; font-size: 14px; }
+  .details .notes h3 { margin-top: 15px; font-size: 20px; }
+  .finder-modes button { font-size: 14px; }
+  .calendar .upcoming { padding-top: 9px; }
+  .calendar .upcoming > b { font-size: 17px; }
+  .calendar .upcoming .event { margin-top: 4px; }
+}

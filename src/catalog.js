@@ -100,10 +100,10 @@ export const bundles = [
     'Óleo de trufas|Tecido|Queijo de cabra|Queijo|Mel|Geleia|Maçã|Damasco|Laranja|Pêssego|Romã|Cereja',
     6,
   ),
-  bundle(2, 'Peixes de rio', '30 iscas', 'Peixe-sol|Bagre|Alocine|Salmão híbrido'),
+  bundle(2, 'Peixes de rio', '30 iscas de luxo', 'Peixe-sol|Bagre|Alocine|Salmão híbrido'),
   bundle(2, 'Peixes de lago', '1 isca artificial', 'Achigã|Carpa|Peixe-gato-cabeçudo|Esturjão'),
   bundle(2, 'Peixes de oceano', '5 totens de praia', 'Sardinha|Atum|Cioba|Tilápia'),
-  bundle(2, 'Pesca noturna', '1 anel de brilho pequeno', 'Picão-verde|Brema|Enguia'),
+  bundle(2, 'Pesca noturna', '1 anel de brilho', 'Picão-verde|Brema|Enguia'),
   bundle(
     2,
     'Covo',
@@ -122,7 +122,7 @@ export const bundles = [
   bundle(
     3,
     'Aventureiro',
-    '1 anel de ímã pequeno',
+    '1 anel de ímã',
     'Gosma*99|Asa de morcego*10|Essência solar|Essência nula',
     2,
   ),

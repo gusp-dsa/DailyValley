@@ -15,8 +15,7 @@ function Introduction() {
   return (
     <div className="intro-copy">
       <p>
-        Planeje o seu primeiro ano em Stardew Valley e acompanhe o que falta para
-        restaurar o <strong>Centro Comunitário</strong>.
+        Acompanhe os 30 conjuntos padrão do <strong>Centro Comunitário</strong>. Abra o Guia do Ano 1 para planejar cada estação.
       </p>
       <div className="calendar-note">
         <Icon i={2} size={56} />
@@ -32,7 +31,7 @@ function Introduction() {
 function Checklists() {
   return (
     <>
-      <p>Marque o que já fez. Toque no nome de uma tarefa para ver os detalhes.</p>
+      <p>Abra os conjuntos para ver os itens. Toque no nome de uma tarefa para saber onde e quando encontrar o que falta.</p>
       <ul className="guide-scopes">
         {[
           [0, 'Hoje', 'Tem data certa, como o Festival do Ovo no dia 13.'],
