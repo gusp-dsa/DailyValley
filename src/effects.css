@@ -1,0 +1,150 @@
+/* Keep the resting controls and the original background in place. */
+.settings .switch {
+  min-height: 62px;
+}
+
+.landscape {
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.breeze {
+  position: absolute;
+  inset: 0;
+  --fall: 310px;
+  --drift: 9vw;
+}
+
+/* Tiny two-tone blossoms roll in the breeze. */
+.petal {
+  position: absolute;
+  top: 56px;
+  width: 8px;
+  height: 6px;
+  background: #ffd2de;
+  box-shadow: inset -2px -2px #ed8caa, inset 2px 2px #fff0e4;
+  clip-path: polygon(0 0, 75% 0, 75% 33%, 100% 33%, 100% 100%, 25% 100%, 25% 67%, 0 67%);
+  animation: drift 12s steps(88) infinite;
+}
+.petal:nth-child(even) {
+  --drift: -6vw;
+  top: 70px;
+  width: 6px;
+}
+.petal:nth-child(3n) {
+  --drift: 16vw;
+  top: 94px;
+}
+@keyframes drift {
+  0% { transform: translate(0, 0) rotate(0); opacity: 0; }
+  9% { opacity: 1; }
+  27% { transform: translate(calc(var(--drift) * .52), calc(var(--fall) * .26)) rotate(115deg) scaleX(.55); }
+  50% { transform: translate(calc(var(--drift) * .42), calc(var(--fall) * .57)) rotate(240deg); }
+  73% { transform: translate(calc(var(--drift) * 1.08), calc(var(--fall) * .69)) rotate(375deg) scaleX(.45); opacity: 1; }
+  100% { transform: translate(var(--drift), var(--fall)) rotate(495deg); opacity: 0; }
+}
+
+/* A pair crosses the clearing once, then leaves the sky quiet. */
+.swallows {
+  position: absolute;
+  top: 132px;
+  left: 24%;
+  width: 44px;
+  height: 20px;
+  animation: glide 27s linear -3s infinite;
+}
+.swallows i {
+  position: absolute;
+  width: 6px;
+  height: 2px;
+  background: #3c405c;
+  box-shadow: -2px 2px #3c405c;
+}
+.swallows i + i {
+  top: 13px;
+  left: 24px;
+  scale: .8;
+}
+.swallows i::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  top: -2px;
+  width: 2px;
+  height: 2px;
+  background: #37304d;
+  box-shadow: -2px -2px #37304d, -4px -2px #37304d, 2px 0 #37304d,
+    4px -2px #37304d, 6px -4px #37304d;
+  transform-origin: 50% 100%;
+  animation: wings .65s steps(1) infinite;
+}
+.swallows i + i::before { animation-delay: -.22s; }
+@keyframes wings {
+  0%, 68% { transform: scaleY(1); }
+  30%, 55% { transform: scaleY(.25); }
+  40% { transform: scaleY(-.8); }
+}
+@keyframes glide {
+  0% { transform: translate(0, 10px); opacity: 0; }
+  4% { opacity: 1; }
+  11% { transform: translate(14vw, -12px); }
+  20% { transform: translate(26vw, 12px); }
+  29% { opacity: 1; }
+  35%, 100% { transform: translate(46vw, -20px); opacity: 0; }
+}
+
+.chimney {
+  position: absolute;
+  left: 85.35%;
+  top: 199px;
+}
+.chimney i {
+  position: absolute;
+  left: -4px;
+  top: -5px;
+  width: 9px;
+  height: 7px;
+  background: #fff8e7;
+  box-shadow: -3px -3px #fff8e7, 3px -2px #fff8e7;
+  animation: puff 6s steps(36) infinite;
+}
+.chimney i:nth-child(2) { animation-delay: -2s; }
+.chimney i:nth-child(3) { animation-delay: -4s; }
+@keyframes puff {
+  0% { transform: translate(0, 0) scale(.6); opacity: 0; }
+  16% { transform: translate(-2px, -15px); opacity: .75; }
+  47% { transform: translate(6px, -32px) scale(1.7); opacity: .5; }
+  100% { transform: translate(40px, -65px) scale(2.6); opacity: 0; }
+}
+@media (max-width: 925px) {
+  .breeze { --fall: 140px; }
+  .chimney, .petal:nth-child(even) { display: none; }
+  .swallows { top: 94px; left: 9%; scale: .75; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .btn, .brand, .farm, .scope button, .month button, .taskOpen, nav a, .task input {
+    transition: scale 140ms cubic-bezier(.2, 1.9, .35, 1), transform 110ms ease-out,
+      box-shadow 90ms, filter 90ms;
+  }
+  @media (hover: hover) {
+    .btn:not(:disabled):hover, .month button:hover {
+      scale: 1.035;
+      filter: brightness(1.04);
+      z-index: 1;
+    }
+  }
+  .btn:not(:disabled):active, .month button:active, .task input:active,
+  .brand:active, .farm:active, nav a:active, .taskOpen:active {
+    scale: .955;
+    transform: translateY(2px);
+    filter: brightness(.92);
+    transition-duration: 35ms;
+  }
+  .btn:is(.green, .red):not(:disabled):active {
+    box-shadow: inset 0 2px #44281140;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .breeze { display: none; }
+  button:not(:disabled):active { transform: none; }
+}

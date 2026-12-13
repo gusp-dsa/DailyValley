@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import '@fontsource/jersey-10/latin-400.css'
 import '@fontsource-variable/nunito'
 import './style.css'
+import { Landscape, useEffects } from './Effects'
 import { Diary, Calendar, Center, Settings, Icon, Btn } from './views'
 import {
   dateInfo,
@@ -95,7 +96,10 @@ function App() {
     setBid(6)
     go(0)
   }
+  const { effects, toggleEffect } = useEffects()
   const shared = {
+    effects,
+    toggleEffect,
     f,
     open,
     close,
@@ -114,7 +118,7 @@ function App() {
   }
   return (
     <>
-      <div className="landscape" />
+      <Landscape enabled={effects.scenery} />
       <header className="mast">
         <div className="mastInner">
           <button className="brand" onClick={() => go(0)}>

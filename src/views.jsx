@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { EffectSwitches } from './Effects'
 import {
   bundles,
   rooms,
@@ -484,7 +485,7 @@ export function Center({ f, bid, setBid, open, record }) {
   )
 }
 
-export function Settings({ f, update, open, go }) {
+export function Settings({ f, update, open, go, effects, toggleEffect }) {
   const [form, set] = useState({ ...f })
   function save(e) {
     e.preventDefault()
@@ -561,6 +562,7 @@ export function Settings({ f, update, open, go }) {
               />
             </label>
           ))}
+          <EffectSwitches effects={effects} toggleEffect={toggleEffect} />
           <button className="btn green desktop">Salvar alterações</button>
         </section>
         <section className="sand">
