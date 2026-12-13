@@ -4,6 +4,7 @@ import '@fontsource/jersey-10/latin-400.css'
 import '@fontsource-variable/nunito'
 import './style.css'
 import { Landscape, useEffects } from './Effects'
+import { Welcome } from './Welcome'
 import { Diary, Calendar, Center, Settings, Icon, Btn } from './views'
 import {
   dateInfo,
@@ -25,9 +26,9 @@ const emptyFilters = { category: -1, only: false }
 function load() {
   try {
     const data = localStorage.getItem(key)
-    return data ? validated(JSON.parse(data)) : fresh(true)
+    return data ? validated(JSON.parse(data)) : null
   } catch {
-    return fresh(true)
+    return null
   }
 }
 function App() {
@@ -43,6 +44,9 @@ function App() {
   function update(fn) {
     const next = structuredClone(f)
     fn(next)
+    save(next)
+  }
+  function save(next) {
     validated(next)
     try {
       localStorage.setItem(key, JSON.stringify(next))
@@ -90,13 +94,24 @@ function App() {
       })
   }
   function replace(farm) {
-    update((s) => Object.assign(s, farm))
+    save(farm)
     setTab(0)
     setFilters(emptyFilters)
     setBid(6)
     go(0)
   }
   const { effects, toggleEffect } = useEffects()
+  if (!f) {
+    // A saved farm doubles as the completion marker, including older saves.
+    // Recheck it on submit in case another tab finished the guide first.
+    return (
+      <Welcome
+        effects={effects}
+        toggleEffect={toggleEffect}
+        onStart={(farm) => replace(load() ?? farm)}
+      />
+    )
+  }
   const shared = {
     effects,
     toggleEffect,

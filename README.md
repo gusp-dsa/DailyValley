@@ -10,7 +10,7 @@ Planejador em português para o Centro Comunitário de Stardew Valley. Aplicaç�
 
 ## Uso
 
-Na primeira visita, a Fazenda Ipê abre com os dados ilustrativos do dia 13 da primavera. Em **Ajustes → Começar do zero**, crie uma partida limpa no primeiro dia. Os registros ficam no navegador atual. Para trocar de aparelho, exporte uma cópia JSON e importe no outro dispositivo.
+Na primeira visita, avance pelos três cartões de apresentação ou escolha **Pular guia**. Configure o nome da fazenda e as preferências e clique em **Abrir meu diário**. A partida começa no dia 1 da primavera do Ano 1, sem tarefas ou entregas marcadas. O exemplo do guia é apenas para treino. Ao voltar, o site abre a partida salva sem repetir a apresentação. Os registros ficam no navegador atual. Para trocar de aparelho, exporte uma cópia JSON e importe no outro dispositivo.
 
 - Em **Ajustes**, ative ou desative o som dos botões e as animações da paisagem. As preferências são aplicadas na hora e ficam no dispositivo, separadas dos dados da fazenda. O efeito de seleção é gerado com Web Audio. A paisagem respeita a preferência de movimento reduzido do sistema.
 - No Diário, marque o que foi obtido. A ficha de cada tarefa informa o prazo ou permite atualizar uma quantidade.

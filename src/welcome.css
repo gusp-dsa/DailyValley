@@ -1,0 +1,198 @@
+/* Keep the animated valley visible behind a single page of the journal. */
+#root:has(.welcome) {
+  padding-bottom: 0;
+}
+main.welcome {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+  margin: 0;
+  padding: 32px 16px;
+}
+.welcome .landscape {
+  position: fixed;
+  height: 100%;
+  background:
+    linear-gradient(#1f385010, #192f254d),
+    url('/vale.webp') center / cover no-repeat;
+}
+.welcome .chimney {
+  display: none;
+}
+.welcome .breeze {
+  --fall: 75vh;
+}
+.welcome .book {
+  width: min(100%, 574px);
+  min-width: 0;
+  box-shadow: inset 0 0 0 3px var(--ink), 0 8px #48291fa6, 0 22px 36px #192f254a;
+}
+.welcome .paper {
+  padding: 16px 32px 26px;
+}
+.guide-progress, .guide-actions, .calendar-note, .guide-scopes li, .practice, .start-date {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.guide-progress {
+  min-height: 44px;
+  color: var(--tea);
+  font-size: 14px;
+  font-weight: 800;
+}
+.guide-track {
+  display: flex;
+  gap: 4px;
+}
+.guide-track i {
+  width: 18px;
+  height: 6px;
+  border-radius: 2px;
+  background: #e6d5aa;
+}
+.guide-track i.lit {
+  background: var(--green);
+}
+.guide-progress button {
+  min-height: 44px;
+  margin-left: auto;
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.guide-sheet {
+  text-align: center;
+}
+.guide-emblem {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 0 auto 8px;
+}
+.guide-emblem::before, .guide-emblem::after {
+  content: '';
+  flex: 1;
+  height: 4px;
+  border-block: 1px solid var(--line);
+}
+.guide-emblem img {
+  width: 80px;
+  height: 80px;
+  transform: rotate(10deg);
+}
+.welcome h1 {
+  font-size: clamp(32px, 6vw, 43px);
+  line-height: .98;
+  margin: 0 auto 17px;
+  text-wrap: balance;
+  outline: none;
+}
+.guide-sheet p {
+  font-size: 17px;
+  text-wrap: pretty;
+}
+.intro-copy > p {
+  max-width: 414px;
+  margin: auto;
+}
+.calendar-note, .practice, .guide-scopes {
+  margin: 22px 0 0;
+  background: var(--light);
+  padding: 15px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+  text-align: left;
+}
+.calendar-note strong, .guide-scopes strong {
+  font-size: 17px;
+}
+.calendar-note p, .guide-scopes p {
+  font-size: 15px;
+  margin-top: 3px;
+  color: var(--tea);
+}
+.guide-scopes {
+  padding-block: 3px;
+  list-style: none;
+}
+.guide-scopes li {
+  padding: 11px 0;
+}
+.guide-scopes li + li {
+  border-top: 1px solid #ead6af;
+}
+.practice {
+  margin-bottom: 12px;
+}
+.practice .btn {
+  margin-left: auto;
+}
+.start-date {
+  color: var(--green);
+  justify-content: center;
+  gap: 5px;
+  margin: -10px 0 16px;
+}
+.farm-name {
+  text-align: left;
+}
+.preferences {
+  margin: 16px 0 12px;
+}
+.preferences .switch {
+  text-align: left;
+  min-height: 46px;
+  font-size: 16px;
+  gap: 10px;
+  font-weight: 800;
+}
+.preferences .switch small {
+  display: none;
+}
+.preferences .switch:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.guide-actions {
+  justify-content: space-between;
+  margin-top: 24px;
+}
+.guide-actions .green {
+  min-width: 168px;
+  min-height: 48px;
+}
+.guide-actions .green:only-child {
+  width: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .guide-sheet {
+    animation: turn-page 190ms ease-out;
+  }
+  @keyframes turn-page {
+    from { opacity: .6; transform: translateY(5px); }
+  }
+}
+@media (max-width: 570px) {
+  main.welcome { padding: 16px 8px 22px; }
+  .welcome .paper { padding: 7px 16px 19px; }
+  .guide-progress { gap: 8px; font-size: 13px; }
+  .guide-track i { width: 12px; }
+  .guide-emblem img { width: 64px; height: 64px; }
+  .welcome h1 { margin-bottom: 14px; }
+  .guide-sheet p { font-size: 16px; }
+  .guide-sheet small, .calendar-note p, .guide-scopes p { font-size: 14px; }
+  .calendar-note, .practice, .guide-scopes li { gap: 9px; }
+  .calendar-note, .practice, .guide-scopes { padding-inline: 10px; margin-top: 16px; }
+  .calendar-note strong, .guide-scopes strong { font-size: 16px; }
+  .calendar-note .sprite, .practice .sprite { width: 40px !important; height: 40px !important; }
+  .guide-actions { gap: 6px; margin-top: 16px; }
+  .guide-actions .btn, .practice .btn { min-width: 0; padding: 0 12px; }
+  .start-date { font-size: 15px; }
+}
+@media (max-width: 360px) {
+  .welcome .paper { padding-inline: 12px; }
+  .practice .sprite, .calendar-note .sprite { display: none; }
+  .guide-actions .btn { padding-inline: 8px; font-size: 15px; }
+}

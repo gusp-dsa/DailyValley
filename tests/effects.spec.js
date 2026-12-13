@@ -10,7 +10,10 @@ test.beforeEach(async ({ page }) => {
     }
   })
   await page.goto('/')
-  await page.waitForSelector('.breeze .petal')
+  await page.getByRole('button', { name: 'Pular guia' }).click()
+  await page.getByRole('button', { name: 'Abrir meu diário' }).click()
+  await page.waitForSelector('main.diario')
+  await page.evaluate(() => { window.pops = [] })
 })
 
 test('um som por acionamento, com preferência independente da fazenda', async ({ page }) => {
@@ -21,7 +24,7 @@ test('um som por acionamento, com preferência independente da fazenda', async (
   await page.mouse.down()
   expect(await sounds()).toHaveLength(1)
   await page.mouse.up()
-  await expect(page.locator('h1')).toHaveText('14 de primavera')
+  await expect(page.locator('h1')).toHaveText('2 de primavera')
   expect(await sounds()).toHaveLength(1)
   await next.press('Enter')
   expect(await sounds()).toHaveLength(2)
