@@ -14,6 +14,8 @@ import {
 } from './catalog'
 import {
   tasks,
+  vaultPayments,
+  nextPayment,
   total,
   quantity,
   complete,
@@ -158,6 +160,7 @@ export function Diary({ f, tab, setTab, go, open, changeDate, filters, toggle })
                         type="checkbox"
                         checked={t.done}
                         aria-label={t.title}
+                        aria-describedby={t.id === 'vault' ? 'vault-progress' : undefined}
                         onChange={() => toggle(t)}
                       />
                       <button className="taskOpen" onClick={() => open('task', t)}>
@@ -165,6 +168,8 @@ export function Diary({ f, tab, setTab, go, open, changeDate, filters, toggle })
                         <span className="copy">
                           <b className={t.title.length > 26 ? 'long' : ''}>{t.title}</b>
                           <small
+                            id={t.id === 'vault' ? 'vault-progress' : undefined}
+                            aria-live={t.id === 'vault' ? 'polite' : undefined}
                             className={!t.done && t.due >= day && t.due - day <= 3 ? 'warn' : ''}
                           >
                             {t.sub ||
@@ -381,6 +386,9 @@ export function Calendar({ f, changeDate }) {
 export function Center({ f, bid, setBid, open, record }) {
   const b = bundles[bid],
     room = b.room
+  const vault = room === 5
+  const items = vault ? vaultPayments : b.items
+  const next = vault && nextPayment(f)
   function switchRoom(i) {
     setBid(bundles.find((x) => x.room === i).index)
   }
@@ -413,36 +421,42 @@ export function Center({ f, bid, setBid, open, record }) {
           <div className="bundleTop">
             <Icon i={roomIcons[room]} size={60} />
             <div>
-              <h2>{b.name}</h2>
-              <small>
-                <span className="desktop">{rooms[room]}   /   </span>
-                {given(f, b)} de {b.need} {b.need === 1 ? 'item entregue' : 'itens entregues'}
-              </small>
+              <h2>{vault ? 'Pagamentos do Cofre' : b.name}</h2>
+              {vault ? (
+                <small aria-live="polite">{total(f, room)} de {items.length} pagamentos</small>
+              ) : (
+                <small>
+                  <span className="desktop">{rooms[room]}   /   </span>
+                  {given(f, b)} de {b.need} {b.need === 1 ? 'item entregue' : 'itens entregues'}
+                </small>
+              )}
             </div>
             <div className="actions">
               <Btn look="mobile" onClick={() => open('rooms')}>
                 {rooms[room]}  <i className="down" />
               </Btn>
-              <Btn onClick={() => open('bundles')}>
-                Trocar conjunto  <i className="down" />
-              </Btn>
+              {!vault && (
+                <Btn onClick={() => open('bundles')}>
+                  Trocar conjunto  <i className="down" />
+                </Btn>
+              )}
             </div>
           </div>
-          {b.items.map((i) => {
+          {items.map((i) => {
             const delivered = f.delivered[i.id],
               qty = quantity(f, i.id),
               reserved = qty >= i.count
-            const optional = complete(f, b) && !delivered
+            const optional = complete(f, bundles[i.bundle]) && !delivered
             const status = delivered
-              ? 'Entregue'
+              ? vault ? 'Pago' : 'Entregue'
               : optional
                 ? 'Opcional'
                 : reserved
-                  ? 'Guardad' + (/a$/.test(i.label) ? 'a' : 'o')
+                  ? vault ? 'Reservado' : 'Guardad' + (/a$/.test(i.label) ? 'a' : 'o')
                   : qty
                     ? qty + ' de ' + i.count
                     : 'Pendente'
-            const action = delivered ? 'Desfazer entrega' : reserved ? 'Entregar' : 'Guardar'
+            const action = vault ? 'Pagar' : reserved ? 'Entregar' : 'Guardar'
             return (
               <div className="slot" key={i.id}>
                 <button onClick={() => open('item', i)}>
@@ -450,7 +464,9 @@ export function Center({ f, bid, setBid, open, record }) {
                   <span>
                     <b>{i.label}</b>
                     <small className="desktop">
-                      {i.count} {i.count === 1 ? 'unidade' : 'unidades'}
+                      {vault
+                        ? bundles[i.bundle].reward
+                        : i.count + (i.count === 1 ? ' unidade' : ' unidades')}
                     </small>
                     <small className="mobile">{status}</small>
                   </span>
@@ -459,14 +475,15 @@ export function Center({ f, bid, setBid, open, record }) {
                   {status}
                 </span>
                 <Btn
-                  look={!delivered && reserved ? 'green' : ''}
+                  look={(vault ? next === i : !delivered && reserved) ? 'green' : ''}
+                  aria-label={vault ? (delivered ? 'Desfazer ' : 'Pagar ') + i.label : undefined}
                   disabled={optional}
-                  onClick={() => record(i.id, delivered ? 'undo' : reserved ? 'deliver' : i.count)}
+                  onClick={() => record(i.id, delivered ? 'undo' : vault || reserved ? 'deliver' : i.count)}
                 >
                   {delivered ? (
                     <>
                       <span>Desfazer</span>
-                      <span className="desktop"> entrega</span>
+                      {!vault && <span className="desktop"> entrega</span>}
                     </>
                   ) : (
                     action
@@ -475,10 +492,12 @@ export function Center({ f, bid, setBid, open, record }) {
               </div>
             )
           })}
-          <div className="reward desktop">
-            <Icon i={11} size={45} />
-            Recompensa do conjunto <b>{b.reward}</b>
-          </div>
+          {!vault && (
+            <div className="reward desktop">
+              <Icon i={11} size={45} />
+              Recompensa do conjunto <b>{b.reward}</b>
+            </div>
+          )}
         </section>
       </div>
     </>

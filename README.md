@@ -14,6 +14,7 @@ Na primeira visita, avance pelos três cartões de apresentação ou escolha **P
 
 - Em **Ajustes**, ative ou desative o som dos botões e as animações da paisagem. As preferências são aplicadas na hora e ficam no dispositivo, separadas dos dados da fazenda. O efeito de seleção é gerado com Web Audio. A paisagem respeita a preferência de movimento reduzido do sistema.
 - No Diário, marque o que foi obtido. A ficha de cada tarefa informa o prazo ou permite atualizar uma quantidade.
+- Em **Concluir o Cofre**, marque a mesma caixa para registrar cada pagamento em ordem crescente. O Diário pula valores já pagos. A caixa fica marcada após o quarto pagamento. Desmarcar desfaz apenas o último. No Centro, os quatro valores ficam juntos e podem ser corrigidos individualmente.
 - No celular, use as abas Hoje, Estação e Ano 1. O contador abaixo da lista abre os filtros.
 - Consulte o calendário sem alterar o dia atual. **Usar esta data** muda o dia da partida.
 - No Centro, abra uma sala, escolha o conjunto e registre as entregas. Guardar um item reserva a quantidade. Entregar aumenta o progresso. Desfazer devolve o item à reserva.

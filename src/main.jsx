@@ -17,7 +17,18 @@ import {
   bundles,
   itemIcon,
 } from './catalog'
-import { key, fresh, validated, changeItem, quantity, climates, complete } from './model'
+import {
+  key,
+  fresh,
+  validated,
+  changeItem,
+  quantity,
+  climates,
+  complete,
+  toggleVault,
+  vaultPayments,
+  nextPayment,
+} from './model'
 
 const pages = ['Diário', 'Calendário', 'Centro Comunitário', 'Ajustes']
 const hashes = ['diario', 'calendario', 'centro', 'ajustes']
@@ -82,10 +93,7 @@ function App() {
     close()
   }
   function toggle(t) {
-    if (t.id === 'vault') {
-      setBid(26)
-      return go(2)
-    }
+    if (t.id === 'vault') return update(toggleVault)
     if (f.delivered[t.id]) return open('task', t)
     if (slots[t.id]) record(t.id, t.done ? 0 : t.target)
     else
@@ -372,9 +380,12 @@ function Modal(props) {
 }
 
 function Details({ name, data, f, record, open, close, update, setBid, go, toggle }) {
+  const vault = data.id === 'vault'
+  const payment = vault && nextPayment(f)
   const slot = slots[data.id],
     bundle = slot && bundles[slot.bundle],
     custom = data.id.startsWith('u')
+  const isPayment = bundle?.room === 5
   const count = slot?.count || data.target
   const value = quantity(f, data.id),
     done = value === count
@@ -385,9 +396,9 @@ function Details({ name, data, f, record, open, close, update, setBid, go, toggl
     ? rooms[bundle.room] + '  /  ' + bundle.name
     : data.sub || categories[data.category]
   const season = seasons[dateInfo(f.date).season]
-  const editQty = count > 1 && data.id !== 'vault' && !delivered
+  const editQty = count > 1 && !vault && !delivered
   const toBundle = () => {
-    setBid(slot ? bundle.index : 26)
+    setBid(slot ? bundle.index : vaultPayments[0].bundle)
     go(2)
   }
   const save = () => {
@@ -425,13 +436,17 @@ function Details({ name, data, f, record, open, close, update, setBid, go, toggl
           </p>
         </>
       ) : (
-        <p>{data.more || place}</p>
+        <p>{isPayment ? 'Recompensa do conjunto · ' + bundle.reward : data.more || place}</p>
       )}
       <div className="reserve">
         <div>
-          <b>{slot ? (delivered ? 'Entregue' : 'Reservada para o conjunto') : 'Progresso'}</b>
+          <b>
+            {isPayment
+              ? delivered ? 'Pago' : 'Reserva'
+              : slot ? (delivered ? 'Entregue' : 'Reservada para o conjunto') : 'Progresso'}
+          </b>
           <small>
-            {slot ? (slot.bundle === 9 ? 'Qualidade dourada' : 'Qualquer qualidade') : data.title}
+            {isPayment ? slot.label : slot ? (slot.bundle === 9 ? 'Qualidade dourada' : 'Qualquer qualidade') : data.title}
           </small>
         </div>
         {editQty ? (
@@ -451,6 +466,11 @@ function Details({ name, data, f, record, open, close, update, setBid, go, toggl
       {slot && name === 'task' && (
         <button className="link" onClick={toBundle}>
           Ver conjunto na {rooms[bundle.room]}  ›
+        </button>
+      )}
+      {vault && (
+        <button className="link" onClick={toBundle}>
+          Ver pagamentos no Cofre  ›
         </button>
       )}
       {custom && (
@@ -475,12 +495,20 @@ function Details({ name, data, f, record, open, close, update, setBid, go, toggl
         <Btn look="plain" onClick={close}>
           Voltar
         </Btn>
-        {data.id === 'vault' ? (
-          <Btn look="green" onClick={toBundle}>
-            Abrir Cofre
+        {vault ? (
+          <Btn
+            look={payment ? 'green' : ''}
+            onClick={() => {
+              toggle(data)
+              close()
+            }}
+          >
+            {payment ? 'Registrar ' + payment.label : 'Desfazer último pagamento'}
           </Btn>
         ) : delivered ? (
-          <Btn onClick={() => record(data.id, 'undo')}>Desfazer entrega</Btn>
+          <Btn onClick={() => record(data.id, 'undo')}>
+            {isPayment ? 'Desfazer pagamento' : 'Desfazer entrega'}
+          </Btn>
         ) : editQty ? (
           <Btn
             look="green"
@@ -501,14 +529,14 @@ function Details({ name, data, f, record, open, close, update, setBid, go, toggl
             {slot
               ? done
                 ? 'Retirar reserva'
-                : 'Marcar como guardada'
+                : isPayment ? 'Reservar ouro' : 'Marcar como guardada'
               : done
                 ? 'Reabrir tarefa'
                 : 'Concluir tarefa'}
           </Btn>
         )}
         {slot && !delivered && !complete(f, bundle) && name === 'item' && (
-          <Btn onClick={() => record(slot.id, 'deliver')}>Já entreguei</Btn>
+          <Btn onClick={() => record(slot.id, 'deliver')}>{isPayment ? 'Já paguei' : 'Já entreguei'}</Btn>
         )}
       </div>
     </section>

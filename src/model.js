@@ -75,6 +75,18 @@ export const given = (f, b) => b.items.filter((i) => f.delivered[i.id]).length
 export const complete = (f, b) => given(f, b) >= b.need
 export const total = (f, room) =>
   bundles.filter((b) => (room === undefined || room === b.room) && complete(f, b)).length
+// Keep the catalog order and the Center's individual payment records as the source of truth.
+export const vaultPayments = bundles.filter((b) => b.room === 5).flatMap((b) => b.items)
+export const nextPayment = (f) => vaultPayments.find((item) => !f.delivered[item.id])
+
+export function toggleVault(f) {
+  const next = nextPayment(f)
+  if (next) return changeItem(f, next.id, 'deliver')
+  // A completed checkbox only undoes the most recently registered payment.
+  const last = Object.keys(f.delivered).findLast((id) => vaultPayments.some((i) => i.id === id))
+  changeItem(f, last, 'undo')
+}
+
 export function quantity(f, id) {
   if (id === 'vault') return total(f, 5)
   if (f.delivered[id]) return slots[id].count
@@ -107,7 +119,7 @@ export function tasks(f) {
       priority,
       more,
       due,
-      target: id === 'vault' ? 4 : slots[id]?.count || 1,
+      target: id === 'vault' ? vaultPayments.length : slots[id]?.count || 1,
     })
   }
   const ev = festivals[date]
@@ -223,15 +235,17 @@ export function tasks(f) {
     1,
     'Reserve 6.000 ouros, 350 madeiras e 150 pedras para o primeiro celeiro.',
   )
+  const payment = nextPayment(f)
   add(
     2,
     'vault',
     'Concluir o Cofre',
-    total(f, 5) + ' de 4 pagamentos',
+    total(f, 5) + ' de ' + vaultPayments.length +
+      (payment ? ' · Pagar ' + payment.label : ' pagamentos'),
     11,
     6,
     0,
-    'Registre cada pagamento na sala do Cofre.',
+    'Cada marcação registra o menor pagamento pendente. Você pode conferir ou desfazer qualquer pagamento no Cofre.',
   )
   add(
     2,
