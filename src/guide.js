@@ -15,7 +15,7 @@ const wild = [
     'Procure na vila ou na floresta. Também há venda na Dança das Flores.',
   ],
   [
-    'Procure na montanha e nos caminhos do vale. Se perder a coleta, cultive no outono com uma treliça.',
+    'Procure na montanha e nos caminhos do vale. Se perder a coleta, plante uma muda de uva até o dia 18 do outono para colher em dez dias.',
     'Explore a floresta ou a parada de ônibus. Pode aparecer na caverna de morcegos.',
     'Procure as flores rosadas nos caminhos da vila, floresta e montanha.',
   ],
@@ -91,20 +91,20 @@ const care = 'Alimente e faça carinho diariamente. Amizade e bom humor aumentam
   ['Pata · Galinheiro grande', 'Alimente a pata. Depois de adulta, pode botar um ovo a cada dois dias. A pena é para o conjunto Tinta.'],
 ].forEach(([hint, text], i) => source('b10-' + i, '', 3, hint, text))
 ;[
-  ['Gerador de óleo', 'Processe uma trufa no gerador de óleo. Guarde antes uma trufa sem processar para o Cozinheiro.'],
-  ['Tear · Lã', 'Processe lã no tear. Um jornal ensopado na máquina de reciclagem também pode render tecido.'],
+  ['Gerador de óleo', 'Processe uma trufa. No nível 8 de cultivo, faça o gerador com 50 gosmas, 20 madeiras de lei e uma barra de ouro. Guarde antes uma trufa sem processar para o Cozinheiro.'],
+  ['Tear · Lã', 'Processe lã no tear. No nível 7 de cultivo, faça o tear com 60 madeiras, 30 fibras e um alcatrão de pinho. Um jornal ensopado na máquina de reciclagem também pode render tecido.'],
   ['Prensa · Leite de cabra', 'Coloque leite de cabra na prensa de queijo. Reserve o leite grande para Produtos animais se precisar.'],
-  ['Prensa · Leite de vaca', 'Coloque leite de vaca na prensa. O conjunto Produtos animais dá uma prensa como recompensa.'],
-  ['Apiário · Fora do inverno', 'Deixe o apiário ao ar livre da primavera ao outono. O conjunto Plantações de outono dá um apiário.'],
-  ['Jarra de conserva · Fruta', 'Use uma fruta na jarra de conserva. Legumes viram picles. O conjunto Plantações de qualidade dá uma jarra.'],
+  ['Prensa · Leite de vaca', 'Coloque leite de vaca na prensa. Produtos animais dá uma prensa. Para fabricar no nível 6 de cultivo, use 45 madeiras, 45 pedras, 10 madeiras de lei e uma barra de cobre.'],
+  ['Apiário · Fora do inverno', 'Deixe o apiário ao ar livre da primavera ao outono. Plantações de outono dá um apiário. No nível 3 de cultivo, use 40 madeiras, oito carvões, uma barra de ferro e um xarope de ácer para fabricar outro.'],
+  ['Jarra de conserva · Fruta', 'Use uma fruta na jarra de conserva. Legumes viram picles. Plantações de qualidade dá uma jarra. Para fabricar no nível 4 de cultivo, use 50 madeiras, 40 pedras e oito carvões.'],
 ].forEach(([hint, text], i) => source('b11-' + i, i === 4 ? '012' : '', 3, hint, text))
 ;['Macieira', 'Damasqueiro', 'Laranjeira', 'Pessegueiro', 'Romãzeira', 'Cerejeira'].forEach((tree, i) => {
   const season = [2, 0, 1, 1, 2, 0][i]
   const extra = i === 0 ? 'Priorize três maçãs para Forragem.' : i === 4 ? 'Guarde a primeira romã para Encantador.' : ''
   source('b11-' + (6 + i), String(season), 1, tree + ' · ' + seasons[season],
-    (season === 0 ? 'Na primeira primavera procure a fruta na caverna de morcegos ou no Carrinho. ' :
+    (season === 0 ? 'A muda leva 28 dias. Na primeira primavera procure a fruta na caverna de morcegos ou no Carrinho. ' :
       'Plante a muda na estação anterior e mantenha os oito espaços ao redor livres por 28 dias. ') +
-    'A caverna de morcegos e o Carrinho também são alternativas para frutas. ' + extra)
+    (season === 0 ? '' : 'A caverna de morcegos e o Carrinho também são alternativas para frutas. ') + extra)
 })
 
 function fish(id, when, where, time, weather = '', more = '') {
@@ -136,7 +136,7 @@ bundles[16].items.forEach(({ id, index }) => {
     'Coloque um covo com isca em ' + water + ' e confira na manhã seguinte. ' +
     (beach ? 'Também pode ser recolhido na areia da praia.' : index === 2 ?
       'Caranguejos de pedra nas minas também podem deixar um. Com as quatro conchas da praia você completa o conjunto sem usar covos.' :
-      'Bastam cinco tipos diferentes para o conjunto.'))
+      'No nível 3 de pesca, compre o covo do Willy por 1.500 ouros ou faça um com 40 madeiras e três barras de ferro.'))
 })
 fish('b17-0', '1', 'Oceano', '12h–16h', 'sol', 'A janela no verão é curta. Vá à praia antes do meio-dia.')
 fish('b17-1', '', 'Lagos das minas', 'qualquer hora', '', 'Pisos 20 e 60. Fantasmas também podem deixar esse peixe.')
@@ -161,7 +161,7 @@ source('b21-0', '', 1, 'Torneirinha · Ácer', maple)
 source('b21-1', '1', 1, 'Bosque Secreto · Verão', 'Leve o machado de aço ao noroeste da Floresta Cinzaseiva. Procure o broto no bosque no verão. Árvores em forma de samambaia da chuva verde são outra fonte.')
 source('b21-2', '012', 3, 'Porco · Antes do inverno', 'Compre um porco no celeiro de luxo e alimente-o por dez noites. Deixe-o sair em um dia seco com espaço livre. No inverno procure a trufa no Carrinho. Entregue sem transformar em óleo.')
 crop('b21-3', '1', 7, 'Plante sementes de papoula no verão. Guarde uma flor antes de vender.')
-source('b21-4', '', 6, 'Cozinha · Peixe, alga e arroz', 'Aprenda na TV em 21 de verão ou compre a receita no Saloon por 300 ouros. Cozinhe um peixe, uma alga marinha e um arroz na cozinha ou com um kit culinário. O Saloon às vezes vende o prato.')
+source('b21-4', '', 6, 'Cozinha · Peixe, alga e arroz', 'Aprenda na TV em 21 de verão ou compre a receita no Saloon por 300 ouros. Cozinhe um peixe, uma alga marinha e um arroz na cozinha ou com um kit culinário. Robin adiciona a cozinha por 10.000 ouros e 450 madeiras. O Saloon às vezes vende o prato.')
 source('b21-5', '', 6, 'Cozinha · Um ovo', 'A receita já vem aprendida. Frite um ovo na cozinha ou com um kit culinário. Prefira um ovo pequeno para poupar os grandes. Confira também o prato do dia no Saloon.')
 source('b22-0', '', 1, 'Minas · Bosque Secreto', red)
 source('b22-1', '', 1, 'Praia · Poças de maré', 'Conserte a ponte à direita da praia com 300 madeiras e procure o ouriço nas poças do outro lado.')
@@ -174,7 +174,7 @@ source('b23-1', '3', 1, 'Praia · Inverno', 'Percorra a praia no inverno. Guarde
 fish('b23-2', '', 'Lago da montanha', 'qualquer hora', '', 'Também aparece no rio da floresta.')
 source('b23-3', '', 4, 'Minas · Pisos 41–79', 'Quebre pedras nos pisos de gelo. Leve um geodo congelado ainda fechado ao Centro.')
 crop('b24-0', '12', 4, 'Plante ao menos dez sementes de trigo entre o verão e o outono. Use a foice na colheita. Reserve dez unidades sem moer.')
-source('b24-1', '', 3, 'Rancho da Marnie · Silo', 'Compre dez palhas da Marnie ou retire-as do dispensador de um galinheiro ou celeiro com espaço no comedouro. Cortar grama com um silo abastece a reserva.')
+source('b24-1', '', 3, 'Rancho da Marnie · Silo', 'Compre dez palhas da Marnie ou retire-as do dispensador de um galinheiro ou celeiro com espaço no comedouro. Robin constrói o silo com 100 ouros, 100 pedras, 10 argilas e cinco barras de cobre. Corte grama para encher o silo.')
 source('b24-2', '2', 1, 'Macieira · Três frutas', 'Plante uma macieira no começo do verão. Deixe os oito espaços vizinhos livres por 28 dias. Colha três maçãs no outono antes de usar outra em Artesão. As qualidades podem ser diferentes.')
 source('b25-0', '', 1, 'Torneirinha · Carvalho', oak)
 source('b25-1', '', 3, 'Barril · Qualquer fruta', 'Coloque uma fruta no barril e reserve cerca de sete dias. O conjunto Artesão dá um barril. Também é possível fabricar um no nível 8 de cultivo. Não precisa envelhecer o vinho.')

@@ -135,7 +135,17 @@
 .find-item small { font-size: 14px; }
 .finder p { padding-top: 18px; }
 .plan .paper, .find .paper { max-height: 88dvh; overflow-y: auto; }
-.plan .close, .find .close { z-index: 1; }
+.plan .close, .find .close {
+  position: sticky;
+  float: right;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  box-shadow: 0 1px 0 var(--line);
+}
+.planner .plan-step { margin: 0; }
+.planner p:first-of-type { margin: 4px 0 12px; }
+.planner .chapter:first-of-type { clear: both; }
 @media (max-width: 1100px) {
   .group .rows { margin: 0 3px; padding: 0 6px 2px; }
   .chapter summary { font-size: 15px; gap: 6px; }

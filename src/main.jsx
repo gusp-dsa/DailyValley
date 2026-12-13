@@ -71,7 +71,10 @@ function App() {
   function go(to) {
     close()
     setPage(to)
-    location.hash = hashes[to]
+    // A search result opens its item sheet in the same operation. A second
+    // hashchange callback would immediately close that sheet.
+    const hash = '#' + hashes[to]
+    if (location.hash !== hash) history.pushState(null, '', hash)
     window.scrollTo(0, 0)
   }
   useEffect(() => {

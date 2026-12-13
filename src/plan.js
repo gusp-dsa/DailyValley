@@ -9,7 +9,7 @@ export const plan = [
     ['wizard', 'Visitar o Feiticeiro', 'Após receber a carta', 'Abra a carta e vá até a torre no oeste da Floresta Cinzaseiva. Depois da cena, volte ao Centro para ler os conjuntos. Comece com as quatro coletas da primavera.', 6],
   ]],
   ['Primavera · Preparar a fazenda', [
-    ['quality', 'Planejar três lotes de ouro', 'Antes da primeira semeadura', 'Tente cinco chirívias de ouro na primavera. Se faltar, ainda dá para usar cinco melões, cinco milhos e cinco abóboras de ouro. Adube e plante a mais. Guarde também cada unidade comum da Copa.', 1],
+    ['quality', 'Planejar três lotes de ouro', 'Antes da primeira semeadura', 'Tente cinco chirívias de ouro na primavera. Proteja a plantação com um espantalho no nível 1 de cultivo, feito de 50 madeiras, 20 fibras e um carvão. Se faltar, ainda dá para usar cinco melões, cinco milhos e cinco abóboras de ouro. Adube e plante a mais. Guarde também cada unidade comum da Copa.', 1],
     ['mines', 'Abrir caminho nas minas', 'A partir de 5 de primavera', 'Use o elevador a cada cinco pisos. Recolha cobre e cristal de terra antes do 40, ferro e geodos congelados a partir do 41, ouro e quartzo de fogo do 81 em diante. O piso 120 dá a chave da Caverna da Caveira.', 5],
     ['furnace', 'Preparar a fornalha', 'Depois de obter cobre', 'Após encontrar minério de cobre, aguarde a receita do Clint. Use 20 minérios de cobre e 25 pedras. Para cada barra, use cinco minérios do metal e um carvão.'],
     ['axe', 'Acessar o Bosque Secreto', 'Antes do verão', 'Leve o machado ao Clint. Primeiro, cinco barras de cobre e 2.000 ouros. Depois, cinco de ferro e 5.000 ouros. Com o machado de aço, retire o tronco no noroeste da floresta. Planeje a coleta do broto e a pesca do madeirão.', 21],
