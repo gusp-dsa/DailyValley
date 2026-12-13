@@ -34,7 +34,7 @@ for (const width of [1440, 390, 360, 1024]) {
     await expect(page.locator('.bundleTop')).toContainText('1 de 4')
     await capture('centro')
     await slot.locator('.btn').click()
-    await expect(page.locator('.bundleTop')).toContainText('1 de 4')
+    await expect(page.locator('.bundleTop')).toContainText('0 de 4')
     await nav(1)
     await capture('calendario')
     await page.getByRole('button', { name: /^Dia 28/ }).click()
